@@ -1,6 +1,6 @@
 //MMM-SpaceLaunch.js:
 
-/* Magic Mirror
+/* MagicMirror²
  * Module: MMM-SpaceLaunch
  *
  * By TouaregWarrior
