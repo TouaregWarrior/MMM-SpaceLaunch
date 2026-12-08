@@ -1,0 +1,3 @@
+const test=require('node:test');const assert=require('node:assert/strict');const {select,urlFor}=require('./launch');
+test('filters completed launches and sorts future launches',()=>{const now=Date.parse('2026-01-01');const a={net:'2026-01-02',status:{id:1}},b={net:'2026-01-03',status:{id:1}};assert.deepEqual(select([b,{net:'2026-01-01',status:{id:3}},a,null],now),[a,b]);});
+test('URL parameters',()=>{const u=new URL(urlFor('https://example.com/?format=json'));assert.equal(u.searchParams.get('hide_recent_previous'),'true');assert.equal(u.searchParams.get('limit'),'50');assert.throws(()=>urlFor('http://example.com'));});

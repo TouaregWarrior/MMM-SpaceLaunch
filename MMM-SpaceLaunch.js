@@ -1,145 +1,15 @@
-//MMM-SpaceLaunch.js:
-
-/* MagicMirror²
- * Module: MMM-SpaceLaunch
- *
- * By TouaregWarrior
- * MIT Licensed.
- */
-
-Module.register("MMM-SpaceLaunch", {
-    defaults: {
-        updateInterval: 3600000,  // Update every 1 hour
-        apiUrl: "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?format=json", 
-        showMission: true,         // Show mission name
-        showLaunchDate: true,      // Show launch date
-        showRocket: true,          // Show rocket name
-        showLaunchSite: true,      // Show launch site
-        showLocation: true,        // Show location
-        showPayload: true,         // Show payload
-        showOrbit: true,           // Show orbit details
-        showDetails: true          // Show additional details
-    },
-
-    start: function() {
-        this.launchData = null;  // Placeholder for launch data
-        this.loadData();
-        setInterval(() => {
-            this.loadData();
-        }, this.config.updateInterval);  // Set interval for data refresh
-    },
-
-    getDom: function() {
-        let wrapper = document.createElement("div");
-        wrapper.className = "spacex-wrapper";  // Apply a wrapper class for styling
-
-        if (this.launchData) {
-            let content = `
-                <div>
-                    <div class="module-header">Next Space Launch</div>
-                    <hr class="underline">
-            `;
-
-            // Show mission
-            if (this.config.showMission) {
-                content += `<p>Mission: <span class="highlight">${this.launchData.mission_name}</span></p>`;
-            }
-
-            // Show launch date
-            if (this.config.showLaunchDate) {
-                content += `<p>Launch Date: <span class="highlight">${this.formatDate(this.launchData.net)}</span></p>`;
-            }
-
-            // Show rocket name
-            if (this.config.showRocket) {
-                content += `<p>Rocket: <span class="highlight">${this.launchData.rocket.configuration.name}</span></p>`;
-            }
-
-            // Show launch site
-            if (this.config.showLaunchSite) {
-                content += `<p>Launch Site: <span class="highlight">${this.launchData.pad.name}</span></p>`;
-            }
-
-            // Show location details (city, country)
-            if (this.config.showLocation && this.launchData.pad.location && typeof this.launchData.pad.location.name === 'string') {
-                content += `<p>Location: <span class="highlight">${this.launchData.pad.location.name}</span>`;
-                if (typeof this.launchData.pad.location.country === 'string') {
-                    content += `, ${this.launchData.pad.location.country}`;
-                }
-                content += `</p>`;
-            }
-
-            // Show payload
-            if (this.config.showPayload) {
-                content += `<p>Payload: <span class="highlight">${this.launchData.mission.description || 'Details TBD.'}</span></p>`;
-            }
-
-            // Show orbit details
-            if (this.config.showOrbit) {
-                content += `<p>Orbit: <span class="highlight">${this.launchData.mission.orbit.name || 'Unknown'}</span></p>`;
-            }
-
-            // Show additional details
-            if (this.config.showDetails) {
-                content += `<p>Details: <span class="highlight">${this.launchData.mission.description || 'Details TBD.'}</span></p>`;
-            }
-
-            content += `</div>`;
-            wrapper.innerHTML = content;
-
-        } else {
-            wrapper.innerHTML = "Loading next space launch details...";
-        }
-
-        return wrapper;
-    },
-
-    loadData: function() {
-        let self = this;
-
-        fetch(this.config.apiUrl)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data && data.results && data.results.length > 0) {
-                    let nextLaunch = data.results[0];  // Fetch the first (next) upcoming launch
-                    
-                    self.launchData = {
-                        mission_name: nextLaunch.name,
-                        net: nextLaunch.net,  // Launch date and time
-                        mission: nextLaunch.mission || { description: "N/A", orbit: { name: "N/A" } },
-                        rocket: nextLaunch.rocket,
-                        pad: nextLaunch.pad  // Launch pad details
-                    };
-                    self.updateDom();  // Update the UI with the fetched data
-                } else {
-                    console.error("No upcoming launches found in API response");
-                }
-            })
-            .catch(error => {
-                console.error("Error fetching data from SpaceDevs API:", error);
-                self.launchData = null;
-                self.updateDom();
-            });
-    },
-
-    formatDate: function(dateString) {
-        let date = new Date(dateString);
-        return date.toLocaleDateString("en-GB", {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    },
-
-    getStyles: function() {
-        return ["MMM-SpaceLaunch.css"];  // Reference the CSS file for styling
-    }
+/* MagicMirror² – MMM-SpaceLaunch – TouaregWarrior – MIT */
+Module.register('MMM-SpaceLaunch',{
+ defaults:{updateInterval:3600000,apiUrl:'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?format=json',showMission:true,showLaunchDate:true,showRocket:true,showLaunchSite:true,showLocation:true,showPayload:true,showOrbit:true,showDetails:true,showCountdown:true,showProvider:true,showStatus:true,showWindow:true,showMissionType:true,showImage:false,showUpdateTime:true,enableColors:true,adaptiveRefresh:true,maxLaunches:1,displayMode:'detailed',locale:'en-GB',timeZone:null,fontSize:17,hideUnknown:false,providers:[],excludeMissions:[],showAttribution:false},
+ start(){this.results=[];this.fetchedAt=null;this.error=null;this.request();this.tick=setInterval(()=>{this.updateDom(0);},1000*30);},
+ getStyles(){return ['MMM-SpaceLaunch.css'];},
+ request(){this.sendSocketNotification('SPACE_FETCH',{id:this.identifier,url:this.config.apiUrl,interval:this.interval()});},
+ interval(){let n=Math.max(300000,Number(this.config.updateInterval)||3600000);const next=this.launches()[0];const t=Date.parse(next?.net)-Date.now();if(this.error)return 300000;if(this.config.adaptiveRefresh&&Number.isFinite(t)){if(t<3600000)return Math.min(n,300000);if(t<21600000)return Math.min(n,900000);}return n;},
+ socketNotificationReceived(n,p){if(n!=='SPACE_DATA'||p.id!==this.identifier)return;if(Array.isArray(p.results)){this.results=p.results;this.fetchedAt=p.fetchedAt;}this.error=p.error;this.updateDom(0);clearTimeout(this.refreshTimer);this.refreshTimer=setTimeout(()=>this.request(),this.interval());},
+ launches(){const now=Date.now();return this.results.filter(x=>x&&Number.isFinite(Date.parse(x.net))&&![3,4,7].includes(x.status?.id)&&(Date.parse(x.net)>=now||Date.parse(x.window_end)>=now||[2,5,6,8].includes(x.status?.id))).filter(x=>!this.config.providers.length||this.config.providers.some(p=>(x.launch_service_provider?.name||'').toLowerCase().includes(p.toLowerCase()))).filter(x=>!this.config.excludeMissions.some(p=>(x.name||'').toLowerCase().includes(p.toLowerCase()))).sort((a,b)=>Date.parse(a.net)-Date.parse(b.net));},
+ date(v,short=false){if(!v||!Number.isFinite(new Date(v).getTime()))return 'TBD';const opts=short?{hour:'2-digit',minute:'2-digit',second:'2-digit'}:{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'};if(this.config.timeZone)opts.timeZone=this.config.timeZone;try{return new Date(v).toLocaleString(this.config.locale,opts);}catch{return new Date(v).toISOString();}},
+ windowText(a,b){const opts={year:'numeric',month:'numeric',day:'numeric'};if(this.config.timeZone)opts.timeZone=this.config.timeZone;const start=new Date(a),end=new Date(b);if(start.toLocaleDateString(this.config.locale,opts)!==end.toLocaleDateString(this.config.locale,opts))return this.date(a)+' – '+this.date(b);const time={hour:'2-digit',minute:'2-digit',timeZoneName:'short'};if(this.config.timeZone)time.timeZone=this.config.timeZone;const parts=d=>d.toLocaleTimeString(this.config.locale,time);const zone=d=>new Intl.DateTimeFormat(this.config.locale,time).formatToParts(d).find(p=>p.type==='timeZoneName')?.value;const plain={...time};delete plain.timeZoneName;return zone(start)===zone(end)?start.toLocaleTimeString(this.config.locale,plain)+'–'+parts(end):parts(start)+' – '+parts(end);},
+ countdown(x){const t=Date.parse(x.net)-Date.now();if(t<=0)return 'Scheduled time reached';const m=Math.ceil(t/60000);return `${Math.floor(m/1440)}d ${Math.floor(m%1440/60)}h ${String(m%60).padStart(2,'0')}m`;},
+ getHeader(){return (this.data.header||'Next Space Launch')+(this.config.showUpdateTime&&this.fetchedAt?' ('+this.date(this.fetchedAt,true)+')':'');},
+ getDom(){const c=this.config,w=document.createElement('div');w.className='sl-wrapper';w.style.fontSize=Math.max(12,Number(c.fontSize)||18)+'px';const el=(parent,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text??'';parent.appendChild(e);return e;};const list=this.launches().slice(0,Math.max(1,Math.min(20,Number(c.maxLaunches)||1)));if(this.error)el(w,'div','sl-warning',this.fetchedAt?'Update failed – showing cached data':'Launch data unavailable – retrying');if(!list.length){el(w,'div','sl-muted',this.fetchedAt?'No matching upcoming launches':this.error?'Waiting for data…':'Loading launch details…');return w;}for(const x of list){const b=el(w,'section','sl-launch');const mission=x.mission||{},pad=x.pad||{},loc=pad.location||{};const row=(enabled,label,value)=>{if(!enabled||(c.hideUnknown&&(!value||/^(unknown|TBD)$/i.test(value))))return;const r=el(b,'div','sl-row');el(r,'span','sl-label',label);el(r,'span','sl-value',value||'TBD');};if(c.showMission)el(b,'div','sl-title',x.name||mission.name||'Mission TBD');if(c.showCountdown){const precision=x.net_precision?.name||'';el(b,'div','sl-countdown',/month|quarter|year|day|week/i.test(precision)?'Launch time provisional':this.countdown(x));}if(c.showStatus){const s=el(b,'div','sl-status',x.status?.name||'Status TBD');if(c.enableColors)s.classList.add(x.status?.id===1?'sl-go':[5,8].includes(x.status?.id)?'sl-hold':'sl-pending');}if(c.showImage){const src=typeof x.image==='string'?x.image:x.image?.thumbnail_url||x.image?.image_url;if(typeof src==='string'&&src.startsWith('https://')){const img=el(b,'img','sl-image');img.src=src;img.alt='Launch image';}}row(c.showLaunchDate,'Launch',this.date(x.net)+(/hour/i.test(x.net_precision?.name||'')?' (approx.)':''));row(c.showRocket,'Rocket',x.rocket?.configuration?.name);row(c.showProvider,'Provider',x.launch_service_provider?.name);row(c.showLaunchSite,'Pad',pad.name);const country=typeof loc.country==='string'?loc.country:loc.country?.name;row(c.showLocation,'Location',[loc.name,country&&!loc.name?.includes(country)?country:null].filter(Boolean).join(', ').replace(/People['’]s Republic of China/gi,'China'));row(c.showOrbit,'Orbit',mission.orbit?.name);row(c.showMissionType,'Type',mission.type);row(c.showWindow&&x.window_start&&x.window_end&&x.window_start!==x.window_end,'Window',this.windowText(x.window_start,x.window_end));if(c.showPayload||c.showDetails){el(b,'div','sl-description-label',c.showPayload&&c.showDetails?'Mission details':c.showPayload?'Payload':'Details');el(b,'div','sl-description',mission.description||'Mission details not yet available.');}if(c.displayMode==='compact')b.classList.add('sl-compact');}if(c.showAttribution)el(w,'div','sl-source','Data: The Space Devs · Launch Library 2');return w;}
 });
