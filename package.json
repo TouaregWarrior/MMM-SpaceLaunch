@@ -1,27 +1,24 @@
 {
-	"name": "MMM-SpaceLaunch",
-	"version": "1.0.0",
-	"description": "A simple MagicMirror² module to display the next scheduled spacecraft launch - Global launches..",
-	"main": "MMM-SpaceLaunch.js",
-	"keywords": [
-	    "spacecraft",
-	    "launch"
-	],
-	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1"
-	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/TouaregWarrior/MMM-SpaceLaunch"
-	},
-	"author": "TouaregWarrior",
-	"license": "MIT",
-	"bugs": {
-		"url": "https://github.com/TouaregWarrior/MMM-SpaceLaunch/issues"
-	},
-	"homepage": "https://github.com/TouaregWarrior/MMM-SpaceLaunch",
-	"dependencies": {
-		"request": "^2.78.0"
-	},
-	"devDependencies": {}
+  "name": "MMM-SpaceLaunch",
+  "version": "2.3.0",
+  "description": "A simple MagicMirror² module to display the next scheduled spacecraft launch - Global launches..",
+  "main": "MMM-SpaceLaunch.js",
+  "keywords": [
+    "spacecraft",
+    "launch"
+  ],
+  "scripts": {
+    "test": "node --test launch.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TouaregWarrior/MMM-SpaceLaunch"
+  },
+  "author": "TouaregWarrior",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/TouaregWarrior/MMM-SpaceLaunch/issues"
+  },
+  "homepage": "https://github.com/TouaregWarrior/MMM-SpaceLaunch",
+  "devDependencies": {}
 }

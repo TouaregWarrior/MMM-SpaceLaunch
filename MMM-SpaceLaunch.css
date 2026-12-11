@@ -1,29 +1,9 @@
-.spacex-wrapper {
-    font-size: 18px;  /* Larger font size for main text (similar to Trip Countdown) */
-    line-height: 1.3em;  /* Adjust line height for good spacing with the larger font */
-    color: white;  /* Main text color */
-    text-align: left;  /* Left-align the content */
-    font-family: "Roboto Condensed", sans-serif;  /* Use the same clean, modern font */
-}
+.sl-wrapper{font-family:"Roboto Condensed",sans-serif;font-weight:300;line-height:1.25;text-align:left;max-width:360px;color:#ccc}.sl-wrapper .sl-header{font-size:.85em;text-transform:uppercase;border-bottom:1px solid #555;padding-bottom:5px;margin-bottom:8px}.sl-wrapper .sl-launch+.sl-launch{border-top:1px solid #555;margin-top:12px;padding-top:10px}.sl-wrapper .sl-title{font-size:1.15em;color:#eee;font-weight:400}.sl-wrapper .sl-countdown{font-size:1.65em;color:#eee;font-variant-numeric:tabular-nums;margin:4px 0}.sl-wrapper .sl-status{font-size:.9em;margin-bottom:7px}.sl-wrapper .sl-go{color:#69c779}.sl-wrapper .sl-hold{color:#e77b75}.sl-wrapper .sl-pending,.sl-wrapper .sl-warning{color:#e4b65f}.sl-wrapper .sl-row{display:flex;gap:12px;justify-content:space-between;margin:3px 0}.sl-wrapper .sl-label{color:#999;flex:0 0 29%}.sl-wrapper .sl-value{text-align:right;min-width:0;overflow-wrap:anywhere}.sl-wrapper .sl-description-label{color:#999;margin-top:8px;font-size:.85em}.sl-wrapper .sl-description{font-size:.9em;overflow-wrap:anywhere}.sl-wrapper .sl-source{font-size:.7em;color:#888;margin-top:8px}.sl-wrapper .sl-image{width:100%;max-height:150px;object-fit:contain;margin:5px 0}.sl-wrapper .sl-compact{font-size:.88em}.sl-wrapper .sl-muted{color:#999}
 
-.module-header {
-    font-size: 20px;  /* Slightly larger font for the header */
-    font-weight: bold;
-    color: #ccc;
-    margin-bottom: 5px;
-}
+.sl-wrapper{color:#ddd;line-height:1.2}.sl-wrapper .sl-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px;margin:4px 0}.sl-wrapper .sl-label{color:#bbb}.sl-wrapper .sl-value{text-align:left;color:#ddd;overflow-wrap:break-word}.sl-wrapper .sl-description-label{color:#bbb}.sl-wrapper .sl-description{color:#ddd}.sl-wrapper .sl-source{color:#aaa}
 
-.underline {
-    border: 1px solid #555;
-    margin-bottom: 10px;
-}
+/* 2.2 display refinements */
+.sl-wrapper .sl-label,.sl-wrapper .sl-description-label{color:#d0d0d0}.sl-wrapper .sl-value,.sl-wrapper .sl-description{color:#e6e6e6}.sl-wrapper .sl-countdown{font-size:1.85em;font-weight:400;color:#f5f5f5}.sl-wrapper .sl-muted{color:#bbb}
 
-.highlight {
-    color: #FFD700;  /* Gold color for highlights */
-    font-weight: bold;
-}
-
-p {
-    margin: 0;  /* Remove additional space between paragraphs */
-    font-size: 16px;  /* Similar size to the days countdown text */
-}
+/* 2.3 status contrast */
+.sl-wrapper .sl-go{color:#8be39a}
